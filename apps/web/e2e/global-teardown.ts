@@ -6,6 +6,8 @@ import { E2E_EMAIL_PATTERN } from './helpers.js';
  * para eso): por SQL en el Postgres de desarrollo (`pnpm db:up`). Solo en local.
  */
 export default function globalTeardown(): void {
+  // En CI la base es desechable: no hay nada que limpiar.
+  if (process.env.CI) return;
   try {
     execFileSync(
       'docker',

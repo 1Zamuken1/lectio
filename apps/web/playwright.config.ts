@@ -4,9 +4,11 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 4175;
 
 /**
- * Pruebas de punta a punta sin conexión (fase 7, etapa 5), solo en local: corren contra el
- * build de verdad (con Service Worker) y la API de desarrollo. Antes: `pnpm db:up` y
- * `pnpm dev` (o solo la API), con la biblioteca pública cargada (`pnpm seed:public`).
+ * Pruebas de punta a punta: el recorrido de una cuenta nueva y el modo sin conexión (fase 7,
+ * etapa 5). Corren contra el build de verdad (con Service Worker) y la API de desarrollo, en
+ * local y en CI. Antes: `pnpm db:up` y `pnpm dev` (o solo la API), con la biblioteca pública
+ * cargada (`pnpm seed:public`). Para que la suite no choque con el límite de logins, la API
+ * con RATE_LIMIT_ENABLED=false.
  *
  *   pnpm --filter @lectio/web test:e2e
  */
@@ -25,6 +27,8 @@ export default defineConfig({
     serviceWorkers: 'allow',
     locale: 'es-CL',
     trace: 'retain-on-failure',
+    // Con PW_CHANNEL=chrome usa el Chrome instalado en vez del Chromium de Playwright.
+    ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
   },
   projects: [
     { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
