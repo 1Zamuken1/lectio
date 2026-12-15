@@ -1,5 +1,7 @@
 # Lectio
 
+[![CI](https://github.com/1Zamuken1/lectio/actions/workflows/ci.yml/badge.svg)](https://github.com/1Zamuken1/lectio/actions/workflows/ci.yml)
+
 Biblioteca personal de EPUB que entiende la estructura del libro y permite alternar entre leerlo y escucharlo con voz neuronal, desde la misma oración.
 
 > Estado: en desarrollo. Hoy funciona como **CLI con un lector web local**: procesa un EPUB, genera su audio por capítulo con la voz que elijas y lo lee y reproduce sincronizado por oración. El **backend** (API, worker, Postgres y colas) está en construcción; la app completa está diseñada en [`docs/`](docs/README.md).
