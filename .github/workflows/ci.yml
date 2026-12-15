@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  check:
+    name: Lint, tipos y tests unitarios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Los libros del corpus activan los tests y los golden files del pipeline.
+      - uses: actions/cache@v4
+        with:
+          path: corpus/*.epub
+          key: corpus-${{ hashFiles('scripts/download-corpus.mjs') }}
+      - run: pnpm corpus:download
+        continue-on-error: true
+      - run: pnpm build
+      - run: pnpm check
+
+  integration:
+    name: Tests de integración (Postgres y Redis)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: lectio
+          POSTGRES_PASSWORD: lectio
+          POSTGRES_DB: lectio_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lectio -d lectio_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Turbo no pasa variables de entorno sueltas a las tareas: la config va en .env,
+      # como en desarrollo (los valores de .env.example ya apuntan a localhost).
+      - run: cp .env.example .env
+      - run: pnpm build
+      - run: pnpm test:integration

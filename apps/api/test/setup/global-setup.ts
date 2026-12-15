@@ -25,7 +25,9 @@ export default async function setup(): Promise<void> {
   process.env.STORAGE_DIR = join(tmpdir(), 'lectio-test-storage');
   process.env.MAX_UPLOAD_MB = '2';
   // Voz sin red y un solo intento: los tests no dependen de Edge ni esperan reintentos.
-  process.env.TTS_PROVIDER ??= 'silent';
+  // Siempre silenciosa: el .env de desarrollo suele traer TTS_PROVIDER=edge, y loadEnvFile
+  // lo carga antes. El test de Edge real (LECTIO_EDGE_TESTS=1) la cambia por su cuenta.
+  process.env.TTS_PROVIDER = 'silent';
   process.env.AUDIO_JOB_ATTEMPTS = '1';
   rmSync(process.env.STORAGE_DIR, { recursive: true, force: true });
   execSync('pnpm exec prisma migrate deploy', {
