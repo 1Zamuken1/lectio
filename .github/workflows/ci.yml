@@ -27,13 +27,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Los libros del corpus activan los tests y los golden files del pipeline.
-      - uses: actions/cache@v4
-        with:
-          path: corpus/*.epub
-          key: corpus-${{ hashFiles('scripts/download-corpus.mjs') }}
-      - run: pnpm corpus:download
-        continue-on-error: true
+      # Sin el corpus: sus golden files dependen de la copia exacta de cada EPUB, y Project
+      # Gutenberg los regenera (cambia su portadilla). Esos tests se corren en local.
       - run: pnpm build
       - run: pnpm check
 
